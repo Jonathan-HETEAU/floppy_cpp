@@ -63,11 +63,12 @@ private:
     Camera2D camera;
     std::list<Column> columns = {};
     int fishSPeed = 200;
+    bool touch = false;
 
     void updateGravity(float deltatime)
     {
         player.rotation += 60 * deltatime;
-        player.rotation = Clamp(player.rotation, -50.f, 100);
+        player.rotation = Clamp(player.rotation, -20.f, 20.f);
         player.y += GRAVITY * deltatime;
     }
 
@@ -106,12 +107,30 @@ private:
         }
         else
         {
-            if (columns.back().x < (player.x + width * 0.8))
+            if (columns.back().x < (player.x + width * 0.6))
             {
                 Range prev = columns.back().space;
                 pushColumn(player.x + width + (2 * GAME_UNIT), Wrap((prev.start - 5), 2, UNIT_HEIGHT - 6), Wrap((prev.start + 5), 2, UNIT_HEIGHT - 6));
             }
         }
+    }
+
+    void updateCollision(){
+        for(auto col : columns){
+            if ( col.x > player.x + player.width)
+                break;
+
+            if ( col.x + col.width < player.x)
+                continue;
+            
+            if ( player.y < col.space.start * GAME_UNIT || player.y + player.height > (col.space.end * GAME_UNIT) ){
+                if(!touch)
+                    TraceLog(LOG_INFO,"TOUCH!!");
+                touch = true;
+                return;
+            }
+        }
+        touch = false;
     }
 
 public:
@@ -139,6 +158,7 @@ public:
         updateColumns();
         player.x += fishSPeed * detlaTime;
         camera.target.x = player.x;
+        updateCollision();
     }
 
     void draw()
