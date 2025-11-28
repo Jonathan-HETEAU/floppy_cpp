@@ -38,6 +38,8 @@ int ScreenWidth;
 int ScreenHeight;
 
 Texture2D texturePlayer;
+Texture2D textureSeaWeed;
+RenderTexture2D textureBackground;
 
 void InitFloppy()
 {
@@ -49,6 +51,22 @@ void InitFloppy()
     ScreenHeight = GetMonitorHeight(GetCurrentMonitor());
 
     texturePlayer = LoadTexture((std::string(ASSETS_PATH) + "/png/fish_green_outline.png").c_str());
+    textureSeaWeed = LoadTexture((std::string(ASSETS_PATH) + "/png/seaweed_orange_a_outline.png").c_str());
+
+    Texture2D water = LoadTexture((std::string(ASSETS_PATH) + "/png/background_terrain.png").c_str());
+    textureBackground = LoadRenderTexture(ScreenWidth, ScreenHeight);
+
+    BeginTextureMode(textureBackground);
+
+    for (int x = 0; x < ScreenWidth; x = x + water.width)
+    {
+        for (int y = 0; y < ScreenHeight; y = y + water.height)
+        {
+            DrawTexture(water, x, y, BLUE);
+        }
+    }
+
+    EndTextureMode();
 }
 
 void EndFloppy()
@@ -115,17 +133,20 @@ private:
         }
     }
 
-    void updateCollision(){
-        for(auto col : columns){
-            if ( col.x > player.x + player.width)
+    void updateCollision()
+    {
+        for (auto col : columns)
+        {
+            if (col.x > player.x + player.width)
                 break;
 
-            if ( col.x + col.width < player.x)
+            if (col.x + col.width < player.x)
                 continue;
-            
-            if ( player.y < col.space.start * GAME_UNIT || player.y + player.height > (col.space.end * GAME_UNIT) ){
-                if(!touch)
-                    TraceLog(LOG_INFO,"TOUCH!!");
+
+            if (player.y < col.space.start * GAME_UNIT || player.y + player.height > (col.space.end * GAME_UNIT))
+            {
+                if (!touch)
+                    TraceLog(LOG_INFO, "TOUCH!!");
                 touch = true;
                 return;
             }
@@ -164,10 +185,14 @@ public:
     void draw()
     {
         BeginDrawing();
-        ClearBackground(BLUE);
+        DrawTexture(textureBackground.texture, 0, 0, WHITE);
 
         BeginMode2D(camera);
 
+        for (auto col : columns)
+        {
+            DrawRectangle((float)col.x, col.space.start * GAME_UNIT, col.width, (col.space.end - col.space.start) * GAME_UNIT, BLUE);
+        }
         DrawTexturePro(texturePlayer, {0, 0, player.width, player.height},
                        {player.x + player.width / 2, player.y + player.height / 2, player.width, player.height},
                        {player.width / 2, player.height / 2},
@@ -176,10 +201,11 @@ public:
 
         for (auto col : columns)
         {
-            DrawRectangle((float)col.x, col.space.start * GAME_UNIT - ScreenHeight, col.width, ScreenHeight, BLACK);
-            DrawRectangle((float)col.x, col.space.end * GAME_UNIT, col.width, ScreenHeight, BLACK);
-        }
+            DrawRectangleRounded({(float)col.x, (float)col.space.start * GAME_UNIT - ScreenHeight, col.width, (float)ScreenHeight}, 0.50, 1, ORANGE);
 
+            DrawRectangleRounded({(float)col.x, (float)col.space.end * GAME_UNIT, col.width, (float)ScreenHeight}, 0.25, 1, ORANGE);
+            DrawTexture(textureSeaWeed, (float)col.x, col.space.end * GAME_UNIT - textureSeaWeed.height, WHITE);
+        }
         EndMode2D();
 
         EndDrawing();

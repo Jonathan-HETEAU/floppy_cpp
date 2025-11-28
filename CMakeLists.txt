@@ -42,3 +42,10 @@ target_compile_definitions(${PROJECT_NAME} PRIVATE
     ASSETS_PATH="${CMAKE_BINARY_DIR}/assets"  # Dev: copie dans build
     $<$<CONFIG:Release>:ASSETS_PATH="./assets">  # Release: relatif
 )
+
+add_custom_target(copy_assets
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        ${CMAKE_SOURCE_DIR}/assets
+        ${CMAKE_BINARY_DIR}/assets
+    COMMENT "Copie des assets..."
+)
